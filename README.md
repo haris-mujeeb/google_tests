@@ -25,11 +25,42 @@ Google Test is a powerful C++ unit testing framework. Here are some key concepts
 
 ### Test Fixtures (`TEST_F` and `MyStackTest`)
 
-For tests that share common setup/teardown logic or objects, Google Test allows you to define a **test fixture**. In this project, `MyStackTest` is a fixture that initializes a `MyStack` object with two elements (`10` and `20`) before each test (`SetUp()` method) and cleans up afterwards (`TearDown()` method).
+For tests that share common setup/teardown logic or objects, Google Test allows you to define a **test fixture**. This promotes code reuse and ensures a consistent starting state for multiple tests.
 
-- `TEST_F(FixtureName, TestCaseName)`: Used for tests that use a test fixture.
-- `SetUp()`: Called before each test in the fixture.
-- `TearDown()`: Called after each test in the fixture.
+In this project, `MyStackTest` is a fixture used for testing the `MyStack` class.
+
+```cpp
+// Test fixture for MyStack
+class MyStackTest : public ::testing::Test {
+protected:
+    MyStack stack; // This stack is fresh for each test
+
+    void SetUp() override {
+        // Called before each test (e.g., IsEmptyInitially, PushElements)
+        stack.push(10);
+        stack.push(20);
+    }
+
+    // TearDown() is called after each test, useful for cleanup
+    void TearDown() override {
+        // Optional: release resources if acquired in SetUp()
+    }
+};
+
+// Example using the fixture:
+TEST_F(MyStackTest, PopElements) {
+    // 'stack' is already initialized with 10, 20 due to SetUp()
+    EXPECT_EQ(20, stack.pop());
+    EXPECT_EQ(1, stack.size());
+}
+```
+
+-   `MyStackTest` derives from `::testing::Test` and contains a `MyStack` object (`stack`). This `stack` object is automatically reset to its initial `SetUp()` state for *each* `TEST_F` defined within the fixture.
+-   `SetUp()`: This method is called automatically before each test defined with `TEST_F`. It's used to prepare objects to a known state. In `MyStackTest`, it pushes `10` and `20` onto the `stack`.
+-   `TearDown()`: This method is called automatically after each test. It's used to release any resources allocated in `SetUp()` (optional if no explicit cleanup is needed).
+-   `TEST_F(FixtureName, TestCaseName)`: Use this macro instead of `TEST()` when you want to use the objects and setup/teardown logic defined in your fixture.
+
+Examples of tests using this fixture include `IsEmptyInitially`, `PushElements`, `PopElements`, `PeekElement`, and `StackResetsForEachTest` in `src/myUnitTests.cpp`.
 
 ### Basic Tests (`TEST`)
 

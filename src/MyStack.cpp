@@ -41,3 +41,10 @@ bool MyStack::isEmpty() {
 size_t MyStack::size() {
     return _v.size();
 }
+
+int MyStack::peek() {
+    if (isEmpty()) {
+        throw std::runtime_error("Peek from empty stack");
+    }
+    return _v.back();
+}

@@ -16,6 +16,7 @@ class MyStack {
   std::string toString();
   bool isEmpty();
   size_t size();
+  int peek();
 
 };
 

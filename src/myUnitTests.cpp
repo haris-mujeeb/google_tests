@@ -21,9 +21,36 @@ protected:
 
 // Test case for an empty stack
 TEST_F(MyStackTest, IsEmptyInitially) {
+    // stack is initialized with 10, 20 from SetUp
+    EXPECT_FALSE(stack.isEmpty());
+    EXPECT_EQ(2, stack.size());
+
     MyStack emptyStack;
     EXPECT_TRUE(emptyStack.isEmpty());
     EXPECT_EQ(0, emptyStack.size());
+}
+
+// Test case for peeking at the top element
+TEST_F(MyStackTest, PeekElement) {
+    EXPECT_EQ(20, stack.peek()); // Top element is 20
+    EXPECT_EQ(2, stack.size());  // Size should not change after peek
+
+    stack.pop(); // Pop 20
+    EXPECT_EQ(10, stack.peek()); // Top element is now 10
+    EXPECT_EQ(1, stack.size());  // Size should not change after peek
+
+    stack.pop(); // Pop 10
+    EXPECT_TRUE(stack.isEmpty());
+    EXPECT_THROW(stack.peek(), std::runtime_error); // Peeking from empty stack throws
+}
+
+// Another test to show stack state is reset by SetUp for each test
+TEST_F(MyStackTest, StackResetsForEachTest) {
+    EXPECT_FALSE(stack.isEmpty());
+    EXPECT_EQ(2, stack.size());
+    EXPECT_EQ(20, stack.pop());
+    EXPECT_EQ(10, stack.pop());
+    EXPECT_TRUE(stack.isEmpty());
 }
 
 // Test case for pushing elements
