@@ -133,6 +133,61 @@ This project uses CMake to manage the build process. Follow these steps to build
     ```
     `ctest` will discover and run all tests defined in your CMake project.
 
+### Control of Tests
+
+Google Test provides various command-line flags to control test execution:
+
+-   **Enabling/Disabling Tests (`--gtest_filter`)**:
+    You can disable individual tests or test fixtures by prefixing their names with `DISABLED_`. For example, `TEST_F(MyStackTest, DISABLED_DoNotRunThisTest)` will not be run by default.
+
+    To run only specific tests, you can use the `--gtest_filter` flag. The filter format is `TEST_SUITE_NAME.TEST_NAME`, and you can use `*` as a wildcard.
+    ```bash
+    # Run all tests except MyStackTest.DISABLED_*
+    ./bin/myUnitTests --gtest_filter=-MyStackTest.DISABLED_*
+    # Run only tests in MyStackTest that start with 'Push'
+    ./bin/myUnitTests --gtest_filter=MyStackTest.Push*
+    # Run the disabled test specifically
+    ./bin/myUnitTests --gtest_filter=MyStackTest.DISABLED_DoNotRunThisTest
+    ```
+
+-   **Repeated Tests (`--gtest_repeat`)**:
+    You can run tests multiple times to catch flaky tests or memory leaks that manifest over time.
+    ```bash
+    # Run all tests 100 times
+    ./bin/myUnitTests --gtest_repeat=100
+    # Run tests 10 times and break on first failure
+    ./bin/myUnitTests --gtest_repeat=10 --gtest_break_on_failure
+    ```
+
+-   **Shuffled Tests (`--gtest_shuffle`)**:
+    Running tests in a random order can help detect unintended dependencies between tests.
+    ```bash
+    # Run all tests in a random order
+    ./bin/myUnitTests --gtest_shuffle
+    # Run shuffled tests with a specific random seed for reproducibility
+    ./bin/myUnitTests --gtest_shuffle --gtest_random_seed=12345
+    ```
+
+### Death Tests
+
+Death tests are used to verify that a program terminates (e.g., exits, crashes) in a specific way. This is crucial for testing error handling logic or situations where abnormal program termination is expected.
+
+-   **`ASSERT_DEATH(statement, regex)` / `EXPECT_DEATH(statement, regex)`**:
+    These macros assert that `statement` causes the process to terminate, and its stderr/stdout matches the given `regex`.
+    ```cpp
+    TEST(DeathTest, CriticalErrorExitsProgram) {
+        ASSERT_DEATH({
+            std::cerr << "Simulating critical error and exiting..." << std::endl;
+            exit(1);
+        }, "Simulating critical error and exiting...");
+    }
+    ```
+
+    **Important:** Death tests require Google Test to fork the process. If you encounter issues (e.g., tests hanging or failing unexpectedly), you might need to specify the death test style. On Unix-like systems, `fast` mode is often preferred:
+    ```bash
+    ./bin/myUnitTests --gtest_filter=DeathTest.* --gtest_death_test_style=fast
+    ```
+
 ## CMakeLists.txt Explanation
 
 - `add_subdirectory(googletest)`: Includes the Google Test source directory (assuming it's a submodule or copied).

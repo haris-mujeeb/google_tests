@@ -111,6 +111,11 @@ TEST_F(MyStackTest, ToStringRepresentation) {
     EXPECT_EQ("", emptyStack.toString());
 }
 
+// Demonstrates how to disable a test. This test will not run.
+TEST_F(MyStackTest, DISABLED_DoNotRunThisTest) {
+    FAIL() << "This test should not be executed when running normally.";
+}
+
 // Demonstrate various assertions
 TEST_F(MyStackTest, AssertionExamples) {
     // Value comparisons
@@ -142,6 +147,18 @@ TEST_F(MyStackTest, AssertionExamples) {
     EXPECT_STRNE("1 2", s_str.toString().c_str()); // Different because of trailing space
     // Case-insensitive string compare (not applicable for numbers, but good to show)
     // EXPECT_STRCASEEQ("hello", "HELLO");
+}
+
+// Death Test Example: Verifying program termination
+TEST(DeathTest, CriticalErrorExitsProgram) {
+    // This test ensures that a specific action causes the program to exit.
+    // In real-world scenarios, this would test functions that are expected to abort
+    // or exit on critical errors (e.g., failed assertions in debug builds).
+    ASSERT_DEATH({
+        // Simulate a critical error leading to program termination
+        std::cerr << "Simulating critical error and exiting..." << std::endl;
+        exit(1);
+    }, "Simulating critical error and exiting...");
 }
 
 int main(int argc, char **argv) {
